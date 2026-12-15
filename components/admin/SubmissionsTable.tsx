@@ -297,7 +297,9 @@ export function SubmissionsTable({
                     <td className="px-4 py-3 text-xs text-slate-500">
                       {formatDateTime(row.submitted_at)}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{row.employee_name ?? "-"}</td>
+                    <td data-private className="px-4 py-3 text-slate-700">
+                      {row.employee_name ?? "-"}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-1">
                         {matchedPart ? (

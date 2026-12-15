@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus, Loader2, MapPin, Package, QrCode, Radio, Upload, X } from "lucide-react";
+import { ImagePlus, Loader2, Package, QrCode, Radio, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn, formatNumber, formatDate } from "@/lib/utils";
 import { getStockStatus } from "@/lib/inventory/stock-status";
 import { uploadPartImage } from "@/lib/inventory-backend/detail-action";
+import { athensLabel, isAthensLocation } from "@/lib/inventory-backend/athens";
 import type {
   InventoryLocation,
   InventoryPart,
@@ -26,21 +27,87 @@ const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 function DetailField({
   label,
   value,
+  muted = false,
 }: {
   label: string;
   value: string | number | null | undefined;
+  muted?: boolean;
 }) {
   if (value === null || value === undefined || value === "") return null;
   return (
     <div>
-      <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">{label}</dt>
-      <dd className="mt-0.5 text-sm break-words text-slate-800">{String(value)}</dd>
+      <dt
+        className={cn(
+          "font-medium tracking-wider text-slate-400 uppercase",
+          muted ? "text-[11px]" : "text-xs",
+        )}
+      >
+        {label}
+      </dt>
+      <dd
+        className={cn(
+          "mt-0.5 break-words",
+          muted ? "text-xs text-slate-500" : "text-sm text-slate-800",
+        )}
+      >
+        {String(value)}
+      </dd>
     </div>
   );
 }
 
-function variantLabel(v: InventoryLocation, idx: number): string {
-  return v.lwhsdesc?.trim() || v.zone?.trim() || v.storage_location?.trim() || `Location ${idx + 1}`;
+function clean(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** Part-level value first, then the first Athens location that has one. */
+function partOrAthensValue(
+  partValue: string | null,
+  athens: InventoryLocation[],
+  pick: (v: InventoryLocation) => string | null,
+): string | null {
+  return clean(partValue) ?? athens.map((v) => clean(pick(v))).find(Boolean) ?? null;
+}
+
+/** "Z3 · B-14"; falls back to the legacy storage location when both are empty. */
+function binPosition(v: InventoryLocation): { label: string; value: string | null } {
+  const parts = [clean(v.zone), clean(v.location)].filter(Boolean);
+  if (parts.length > 0) return { label: "Zone + Location", value: parts.join(" · ") };
+  return { label: "Storage location (legacy)", value: clean(v.storage_location) };
+}
+
+function AthensLocationRow({
+  location,
+  caption,
+}: {
+  location: InventoryLocation;
+  caption: string | null;
+}) {
+  const bin = binPosition(location);
+  return (
+    <div>
+      {caption && <p className="mb-1.5 text-xs font-medium text-slate-500">{caption}</p>}
+      <dl className="grid grid-cols-2 gap-x-6">
+        <div>
+          <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+            {bin.label}
+          </dt>
+          <dd className="mt-0.5 font-mono text-lg font-semibold break-words text-slate-900">
+            {bin.value ?? "—"}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+            Qty at location
+          </dt>
+          <dd className="mt-0.5 text-lg font-semibold text-slate-900">
+            {formatNumber(location.quantity)}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
 }
 
 function SpecificationRow({ spec }: { spec: InventorySpecification }) {
@@ -63,18 +130,18 @@ function SpecificationRow({ spec }: { spec: InventorySpecification }) {
 export function PartDetailModal({ part, onClose, onImageChange }: Props) {
   const qty = part.quantity_on_hand ?? 0;
   const { tone: stockTone, label: stockLabel } = getStockStatus(part);
-  const variants = part.variants;
-  const hasVariants = variants.length > 0;
-  const [activeIdx, setActiveIdx] = useState(0);
+  const athens = part.variants.filter(isAthensLocation);
+  const lineNo = partOrAthensValue(part.line_no, athens, (v) => v.line_no);
+  const locationOnMachine = partOrAthensValue(
+    part.location_on_machine,
+    athens,
+    (v) => v.location_on_machine,
+  );
   const [imageUrl, setImageUrl] = useState(part.image_url);
   const [dragOver, setDragOver] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<(file: File) => void>(() => {});
-
-  const activeLocation: InventoryLocation | null = hasVariants
-    ? (variants[activeIdx] ?? variants[0] ?? null)
-    : null;
 
   function handleImageFile(file: File) {
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
@@ -252,7 +319,7 @@ export function PartDetailModal({ part, onClose, onImageChange }: Props) {
             </div>
           </div>
 
-          <div className="grid gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 sm:grid-cols-3">
+          <div className="grid gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 sm:grid-cols-2">
             <div className="rounded-lg border border-slate-200 bg-white p-3">
               <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 <QrCode className="h-4 w-4" /> QR
@@ -271,70 +338,51 @@ export function PartDetailModal({ part, onClose, onImageChange }: Props) {
                   : "No active tag"}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <MapPin className="h-4 w-4" /> Locations
-              </div>
-              <p className="mt-1 text-sm text-slate-800">
-                {formatNumber(part.inventory_location_count)} inventory location
-                {part.inventory_location_count === 1 ? "" : "s"}
-              </p>
-            </div>
           </div>
 
-          {hasVariants && variants.length > 1 && (
-            <div className="border-b border-slate-100 bg-white px-5">
-              <div className="flex items-center gap-1 overflow-x-auto py-2" role="tablist">
-                <MapPin className="mr-1 h-3.5 w-3.5 flex-shrink-0 text-slate-400" aria-hidden />
-                {variants.map((v, idx) => (
-                  <button
-                    key={v.id}
-                    role="tab"
-                    aria-selected={idx === activeIdx}
-                    type="button"
-                    onClick={() => setActiveIdx(idx)}
-                    className={cn(
-                      "flex-shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                      idx === activeIdx
-                        ? "bg-blue-700 text-white"
-                        : "text-slate-600 hover:bg-slate-100",
-                    )}
-                  >
-                    {variantLabel(v, idx)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="p-5">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
-              <DetailField label="Main Category" value={part.category} />
-              <DetailField label="Sub-Category" value={part.sub_category} />
-              <DetailField label="Location on Machine" value={part.location_on_machine} />
-              <DetailField label="Line No." value={part.line_no} />
-              <DetailField label="Warehouses" value={part.warehouses} />
-              <DetailField label="Last Updated" value={formatDate(part.updated_at)} />
+            <dl className="grid grid-cols-2 gap-x-6">
+              <div>
+                <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                  Line #
+                </dt>
+                <dd className="mt-0.5 text-sm font-medium break-words text-slate-800">
+                  {lineNo ?? "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                  Location on machine
+                </dt>
+                <dd className="mt-0.5 text-sm font-medium break-words text-slate-800">
+                  {locationOnMachine ?? "—"}
+                </dd>
+              </div>
             </dl>
 
-            {activeLocation && (
-              <div className="mt-6 border-t border-slate-100 pt-5">
-                <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                  {variants.length > 1
-                    ? `Inventory location: ${variantLabel(activeLocation, activeIdx)}`
-                    : "Inventory location"}
-                </h3>
-                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4">
-                  <DetailField label="Warehouse / LWhsDesc" value={activeLocation.lwhsdesc} />
-                  <DetailField label="Quantity at location" value={activeLocation.quantity} />
-                  <DetailField label="Zone" value={activeLocation.zone} />
-                  <DetailField label="Location" value={activeLocation.location} />
-                  <DetailField label="Storage Location" value={activeLocation.storage_location} />
-                  <DetailField label="Location on Machine" value={activeLocation.location_on_machine} />
-                  <DetailField label="Line No." value={activeLocation.line_no} />
-                </dl>
-              </div>
-            )}
+            <section aria-label="Athens locations" className="mt-4">
+              {athens.length === 0 ? (
+                <p className="text-sm text-slate-400">No Athens location on file</p>
+              ) : (
+                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                  {athens.map((v) => (
+                    <div key={v.id} className="px-4 py-3">
+                      <AthensLocationRow
+                        location={v}
+                        caption={athens.length > 1 ? athensLabel(v) : null}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-slate-100 pt-4">
+              <DetailField muted label="Main category" value={part.category} />
+              <DetailField muted label="Sub-category" value={part.sub_category} />
+              <DetailField muted label="Warehouses" value={part.warehouses} />
+              <DetailField muted label="Last updated" value={formatDate(part.updated_at)} />
+            </dl>
 
             {part.specifications.length > 0 && (
               <div className="mt-6 border-t border-slate-100 pt-5">

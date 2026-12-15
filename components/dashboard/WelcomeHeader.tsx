@@ -41,7 +41,7 @@ export async function WelcomeHeader() {
       <div>
         <p className="text-xs font-medium uppercase tracking-wider text-blue-700">{greeting}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-          Welcome back, {displayName}
+          Welcome back, <span data-private>{displayName}</span>
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Here&apos;s what the maintenance team has been up to.

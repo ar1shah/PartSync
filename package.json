@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "import:historical": "tsx supabase/seed/import_historical.ts",
     "perf:baseline": "tsx scripts/perf-baseline.ts",
-    "verify:skaps": "tsx scripts/verify-skaps-matching.ts"
+    "verify:skaps": "tsx scripts/verify-skaps-matching.ts",
+    "record:clips": "tsx scripts/record-landing-clips.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -49,12 +50,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/node": "^25.9.1",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
     "dotenv": "^17.4.2",
-    "eslint": "^10.4.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.6",
     "postcss": "^8.5.15",
     "prettier": "^3.8.3",
