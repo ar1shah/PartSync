@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileSpreadsheet, Plus, ScanLine } from "lucide-react";
+import { FileSpreadsheet, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loadInventoryPartTuples } from "@/lib/inventory-backend/load-parts";
 import { logPayloadSize } from "@/lib/perf";
@@ -41,14 +41,6 @@ export default async function AdminInventoryPage() {
               Scan QR / RFID
             </Link>
           </Button>
-          {can(role, "inventory.create") && (
-            <Button asChild>
-              <Link href="/admin/inventory/new">
-                <Plus className="h-4 w-4" />
-                Add part
-              </Link>
-            </Button>
-          )}
         </div>
       </div>
 
