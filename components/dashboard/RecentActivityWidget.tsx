@@ -33,7 +33,9 @@ export async function RecentActivityWidget() {
             <li key={e.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-slate-900">{e.summary}</p>
-                <p className="text-xs text-slate-500">{e.actor_label ?? "Unknown"}</p>
+                <p data-private className="text-xs text-slate-500">
+                  {e.actor_label ?? "Unknown"}
+                </p>
               </div>
               <span className="shrink-0 text-xs text-slate-400">
                 {formatRelativeTime(e.created_at)}

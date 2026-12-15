@@ -61,10 +61,10 @@ export const LANDING_MEDIA: Record<MediaSlot, MediaSource> = {
     "/admin/inventory",
     "Parts catalog searched for “drive”, showing photo cards with part numbers, categories and stock status",
   ),
-  forms: still(
-    "partsused",
-    "/admin/used",
-    "Parts-used log of synced form submissions with employee, part number, quantity, line and machine",
+  forms: clip(
+    "forms",
+    "/forms",
+    "Public forms page with buttons for the parts-used and parts-request Google Forms",
   ),
   import: still(
     "inventory",

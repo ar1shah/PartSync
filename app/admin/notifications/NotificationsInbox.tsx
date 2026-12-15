@@ -123,7 +123,11 @@ export function NotificationsInbox({ notifications }: { notifications: Notificat
                     n.title
                   )}
                 </p>
-                {n.body && <p className="mt-0.5 text-sm text-slate-600">{n.body}</p>}
+                {n.body && (
+                  <p data-private className="mt-0.5 text-sm text-slate-600">
+                    {n.body}
+                  </p>
+                )}
                 <p className="mt-1 text-xs text-slate-400">{formatDateTime(n.created_at)}</p>
               </div>
 

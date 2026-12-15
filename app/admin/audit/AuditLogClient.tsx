@@ -194,7 +194,7 @@ export function AuditLogClient({ entries, avatarByActor }: Props) {
                               src={e.actor_id ? avatarByActor[e.actor_id] : null}
                               size="sm"
                             />
-                            <span className="font-medium text-slate-900">
+                            <span data-private className="font-medium text-slate-900">
                               {e.actor_label ?? "Unknown"}
                             </span>
                           </div>
