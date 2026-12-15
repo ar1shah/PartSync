@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatNumber } from "@/lib/utils";
 import type { InventoryListPart } from "@/lib/inventory-backend/types";
@@ -28,7 +28,6 @@ export function PartTileCard({ part, onClick, pending = false, imageUrl }: Props
         ? "Low stock"
         : "In stock";
 
-  const variantCount = part.variant_count;
   const photo = imageUrl || part.image_url;
 
   return (
@@ -54,13 +53,6 @@ export function PartTileCard({ part, onClick, pending = false, imageUrl }: Props
           />
         ) : (
           <Package className="h-10 w-10 text-slate-300 transition-colors group-hover:text-slate-400" />
-        )}
-        {/* Multi-location badge */}
-        {variantCount > 1 && (
-          <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 rounded-full bg-slate-700/80 px-1.5 py-0.5 text-[9px] font-medium text-white backdrop-blur-sm">
-            <MapPin className="h-2.5 w-2.5" />
-            {variantCount} locations
-          </span>
         )}
       </div>
 
