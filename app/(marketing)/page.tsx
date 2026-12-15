@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ClipboardList, FileSpreadsheet, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrowserFrame } from "@/components/landing/BrowserFrame";
-import { FeatureMedia } from "@/components/landing/FeatureMedia";
-import { FeatureScroller, type LandingFeature } from "@/components/landing/FeatureScroller";
+import { FeatureRows, type LandingFeature } from "@/components/landing/FeatureRows";
+import { ProductTour } from "@/components/landing/ProductTour";
 import { CONTACT_HREF } from "@/components/landing/contact";
-import { LANDING_MEDIA } from "@/components/landing/media";
 
 export const metadata: Metadata = {
   title: { absolute: "PartSync · Spare-parts inventory for maintenance teams" },
@@ -95,25 +93,23 @@ const STEPS = [
 ];
 
 export default function LandingPage() {
-  const hero = LANDING_MEDIA.hero;
-
   return (
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
-        <div className="mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:pb-28">
-          <div>
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
               Spare-parts inventory for maintenance teams
             </p>
-            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
               Know what&rsquo;s on the shelf before the line goes down.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
               PartSync puts your parts catalog, floor usage forms, repairs and reorder signals in
               one place, so technicians find parts fast and planners see what to buy.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Button size="lg" asChild>
                 <a href={CONTACT_HREF}>
                   Get in touch
@@ -127,20 +123,17 @@ export default function LandingPage() {
                 </a>
               </Button>
             </div>
-            <p className="mt-8 max-w-md border-l-2 border-slate-200 pl-4 text-sm leading-relaxed text-slate-500">
-              Built for, and running daily on, a real textile plant&rsquo;s maintenance floor.
-            </p>
           </div>
 
-          <BrowserFrame path={hero.path} className="lg:-mr-10 xl:-mr-20">
-            <FeatureMedia {...hero} priority sizes="(min-width: 1024px) 720px, 100vw" />
-          </BrowserFrame>
+          <div className="mt-12 sm:mt-14">
+            <ProductTour />
+          </div>
         </div>
       </section>
 
       {/* Features */}
       <section id="features" aria-labelledby="features-heading" className="scroll-mt-16">
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+        <div className="mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-6 lg:pt-24 lg:pb-12">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Features</p>
             <h2
@@ -154,8 +147,8 @@ export default function LandingPage() {
               their pocket and the desk in the office.
             </p>
           </div>
-          <div className="mt-16 lg:mt-8">
-            <FeatureScroller features={FEATURES} />
+          <div className="mt-4 lg:mt-6">
+            <FeatureRows features={FEATURES} />
           </div>
         </div>
       </section>
