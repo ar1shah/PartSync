@@ -16,9 +16,9 @@ interface TourStep {
 }
 
 const STEPS: TourStep[] = [
-  { slot: "tour-scan", label: "Scan", hint: "QR label to part", icon: ScanLine },
   { slot: "tour-find", label: "Find a part", hint: "Search the catalog", icon: Search },
   { slot: "tour-log", label: "Log usage", hint: "Forms sync in", icon: ClipboardList },
+  { slot: "tour-scan", label: "Scan", hint: "QR label to part", icon: ScanLine },
   { slot: "tour-reorder", label: "Reorder", hint: "Requests and stock-outs", icon: PackagePlus },
 ];
 
