@@ -92,7 +92,8 @@ export function FeatureMedia({
     <div ref={wrapperRef} className={cn("absolute inset-0 overflow-hidden bg-slate-50", className)}>
       <Image
         src={poster}
-        alt={alt}
+        alt={wantsVideo && mountVideo ? "" : alt}
+        aria-hidden={wantsVideo && mountVideo ? true : undefined}
         fill
         sizes={sizes}
         priority={priority}

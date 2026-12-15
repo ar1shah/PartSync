@@ -12,6 +12,20 @@ export const metadata: Metadata = {
   title: { absolute: "PartSync · Spare-parts inventory for maintenance teams" },
   description:
     "PartSync keeps a maintenance team's spare-parts catalog, floor usage forms, repairs and reorder signals in one place.",
+  openGraph: {
+    type: "website",
+    siteName: "PartSync",
+    title: "PartSync · Spare-parts inventory for maintenance teams",
+    description:
+      "Spare-parts catalog, floor usage forms, repairs and reorder signals for maintenance teams, in one place.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: "PartSync · Spare-parts inventory for maintenance teams",
+    description:
+      "Spare-parts catalog, floor usage forms, repairs and reorder signals for maintenance teams, in one place.",
+  },
 };
 
 // Fully static: no session or database reads on the marketing page.
