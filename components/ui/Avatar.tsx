@@ -28,11 +28,12 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   if (src) {
     // Plain <img> to match the rest of the app (parts images) and avoid
     // next/image remote-host configuration for the Supabase storage domain.
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
         alt={name ?? "Avatar"}
+        data-private
         className={cn("shrink-0 rounded-full object-cover", s.box, className)}
       />
     );
@@ -41,6 +42,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <span
       aria-label={name ?? "Avatar"}
+      data-private
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700",
         s.box,
